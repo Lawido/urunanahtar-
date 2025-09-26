@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Anahtarı Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .admin-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .admin-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        
+        .main-panel, .admin-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-width: 500px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .admin-panel {
+            display: none;
+            min-width: 900px;
+        }
+        
+        h1, h2 {
+            color: #333;
+            margin-bottom: 2rem;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        .input-with-btn {
+            display: flex;
+            gap: 0.5rem;
+            align-items: end;
+        }
+        
+        .input-with-btn input {
+            flex: 1;
+        }
+        
+        .random-btn {
+            background: linear-gradient(135deg, #ffa726 0%, #ff7043 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        
+        .random-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 167, 38, 0.3);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            font-family: inherit;
+            resize: vertical;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            min-width: 120px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .account-info {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            border-left: 5px solid #667eea;
+        }
+        
+        .account-info h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .account-details {
+            text-align: left;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Tab Sistemi */
+        .tab-container {
+            margin-bottom: 2rem;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .product-key-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+        
+        .product-key-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            text-align: left;
+        }
+        
+        .product-key-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-key-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .edit-btn, .delete-btn {
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .edit-btn {
+            background: #3742fa;
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background: #2f3542;
+            transform: translateY(-1px);
+        }
+        
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #ff3838;
+            transform: translateY(-1px);
+        }
+        
+        .product-notes {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #555;
+        }
+        
+        .search-box {
+            margin-bottom: 1rem;
+        }
+        
+        .error {
+            color: #ff4757;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+        
+        .success {
+            color: #2ed573;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🔑 Ürün Anahtarı Sistemi</div>
+        <button class="admin-btn" onclick="toggleAdmin()">👨‍💼 Admin Paneli</button>
+    </div>
+    
+    <div class="container">
+        <!-- Ana Panel -->
+        <div class="main-panel" id="mainPanel">
+            <h1>Ürün Anahtarı Giriş</h1>
+            <div class="input-group">
+                <label for="productKey">Ürün Anahtarını Girin:</label>
+                <input type="text" id="productKey" placeholder="Örnek: 020ns">
+            </div>
+            <button class="btn" onclick="checkProductKey()">Doğrula</button>
+            
+            <div id="accountInfo" class="account-info" style="display: none;">
+                <h3>🎉 Hesap Bilgileri</h3>
+                <div class="account-details">
+                    <p><strong>Ürün Adı:</strong> <span id="productName"></span></p>
+                    <p><strong>Kullanıcı Adı:</strong> <span id="username"></span></p>
+                    <p><strong>Şifre:</strong> <span id="password"></span></p>
+                    <div id="accountNotes" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+            
+            <div id="error" class="error"></div>
+        </div>
+        
+        <!-- Admin Panel -->
+        <div class="admin-panel" id="adminPanel">
+            <h2>👨‍💼 Admin Paneli</h2>
+            
+            <div id="adminLogin">
+                <div class="input-group">
+                    <label for="adminPassword">Admin Şifresi:</label>
+                    <input type="password" id="adminPassword" placeholder="Admin şifresini girin">
+                </div>
+                <button class="btn" onclick="adminLogin()">Giriş Yap</button>
+                <div id="adminError" class="error"></div>
+            </div>
+            
+            <div id="adminContent" style="display: none;">
+                <div class="tab-container">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" onclick="showTab('dashboard')">📊 Özet</button>
+                        <button class="tab-btn" onclick="showTab('create')">➕ Yeni Ürün</button>
+                        <button class="tab-btn" onclick="showTab('manage')">📋 Ürün Yönetimi</button>
+
+                        <button class="tab-btn" onclick="showTab('settings')">⚙️ Ayarlar</button>
+                    </div>
+                    
+                    <!-- Dashboard Tab -->
+                    <div id="dashboard" class="tab-content active">
+                        <h3>📊 Sistem Özeti</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalKeys">0</div>
+                                <div class="stat-label">Toplam Ürün Anahtarı</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalNotes">0</div>
+                                <div class="stat-label">Notlu Ürünler</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="toggleAdmin()">Ana Sayfaya Dön</button>
+                    </div>
+                    
+                    <!-- Create Tab -->
+                    <div id="create" class="tab-content">
+                        <h3>🔑 Yeni Ürün Anahtarı Oluştur</h3>
+                        <div class="input-group">
+                            <label for="newProductKey">Ürün Anahtarı:</label>
+                            <div class="input-with-btn">
+                                <input type="text" id="newProductKey" placeholder="Örnek: 020ns">
+                                <button class="random-btn" onclick="generateRandomKey()">🎲 Rastgele</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="newProductName">Ürün Adı:</label>
+                            <input type="text" id="newProductName" placeholder="Ürün/Hizmet adı">
+                        </div>
+                        <div class="input-group">
+                            <label for="newUsername">Kullanıcı Adı:</label>
+                            <input type="text" id="newUsername" placeholder="Kullanıcı adı">
+                        </div>
+                        <div class="input-group">
+                            <label for="newPassword">Şifre:</label>
+                            <input type="text" id="newPassword" placeholder="Şifre">
+                        </div>
+                        <div class="input-group">
+                            <label for="newNotes">Notlar:</label>
+                            <textarea id="newNotes" placeholder="Bu hesap hakkında önemli bilgiler..." rows="3"></textarea>
+                        </div>
+                        <button class="btn btn-success" onclick="addProductKey()" id="addBtn">Ekle</button>
+                        <button class="btn" onclick="clearForm()" style="display: none;" id="cancelBtn">İptal</button>
+                        
+                        <div id="createMessage" class="success"></div>
+                    </div>
+                    
+                    <!-- Manage Tab -->
+                    <div id="manage" class="tab-content">
+                        <h3>📋 Ürün Anahtarları Yönetimi</h3>
+                        
+                        <div class="input-group search-box">
+                            <label for="searchKey">Ürün Anahtarı Ara:</label>
+                            <input type="text" id="searchKey" placeholder="Aranacak ürün anahtarını yazın..." onkeyup="filterProducts()">
+                        </div>
+                        
+                        <div class="product-key-list" id="productKeyList"></div>
+                    </div>
+                    
+                    <!-- Notes Tab (Kaldırıldı) -->
+                    
+                    <!-- Settings Tab -->
+                    <div id="settings" class="tab-content">
+                        <h3>⚙️ Sistem Ayarları</h3>
+                        <div style="text-align: left; background: #f8f9fa; padding: 2rem; border-radius: 15px;">
+                            <p><strong>💾 Veri Yedekleme:</strong></p>
+                            <button class="btn btn-secondary" onclick="exportData()">📤 Verileri Dışa Aktar</button>
+                            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📥 Verileri İçe Aktar</button>
+                            <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData()">
+                            
+                            <p style="margin-top: 2rem;"><strong>🔄 Sistem Sıfırlama:</strong></p>
+                            <button class="btn" style="background: #ff4757;" onclick="resetSystem()">⚠️ Tüm Verileri Sil</button>
+                        </div>
+                        <div id="settingsMessage" class="success"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Varsayılan admin şifresi ve ürün anahtarları (Local Storage'da saklanır)
+        const ADMIN_PASSWORD = "1453";
+        let productKeys = {};
+        let isAdminLoggedIn = false;
+        let editingKey = null;
+        let currentTab = 'dashboard';
+
+        // Verileri yükle
+        function loadData() {
+            try {
+                const savedKeys = JSON.parse(localStorage.getItem('productKeys') || '{}');
+                
+                // Eğer hiç veri yoksa demo veri ekle
+                if (Object.keys(savedKeys).length === 0) {
+                    productKeys = {
+                        "020ns": {
+                            productName: "Demo Ürün",
+                            username: "demo_user",
+                            password: "demo_pass",
+                            notes: "Bu bir demo hesaptır. Test amaçlı kullanılır."
+                        }
+                    };
+                    saveData();
+                } else {
+                    productKeys = savedKeys;
+                }
+                
+                console.log('Veriler başarıyla yüklendi:', Object.keys(productKeys).length, 'adet ürün');
+            } catch (error) {
+                console.error('Veri yükleme hatası:', error);
+                productKeys = {};
+            }
+        }
+
+        // Verileri kaydet
+        function saveData() {
+            try {
+                localStorage.setItem('productKeys', JSON.stringify(productKeys));
+                console.log('Veriler kaydedildi:', Object.keys(productKeys).length, 'adet ürün');
+            } catch (error) {
+                console.error('Veri kaydetme hatası:', error);
+                alert('Veriler kaydedilemedi! Tarayıcı depolama alanı dolu olabilir.');
+            }
+        }
+
+        // Sayfa yüklendiğinde verileri yükle
+        window.onload = function() {
+            loadData();
+            updateStats();
+        };
+
+        function toggleAdmin() {
+            const mainPanel = document.getElementById('mainPanel');
+            const adminPanel = document.getElementById('adminPanel');
+            
+            if (adminPanel.style.display === 'none' || !adminPanel.style.display) {
+                mainPanel.style.display = 'none';
+                adminPanel.style.display = 'block';
+                if (isAdminLoggedIn) {
+                    document.getElementById('adminLogin').style.display = 'none';
+                    document.getElementById('adminContent').style.display = 'block';
+                    updateProductKeyList();
+                    updateStats();
+                    showTab(currentTab);
+                }
+            } else {
+                mainPanel.style.display = 'block';
+                adminPanel.style.display = 'none';
+                // Ana panele dönerken form temizle
+                document.getElementById('productKey').value = '';
+                document.getElementById('accountInfo').style.display = 'none';
+                document.getElementById('error').textContent = '';
+            }
+        }
+
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            const errorDiv = document.getElementById('adminError');
+            
+            if (password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminContent').style.display = 'block';
+                updateProductKeyList();
+                updateStats();
+                showTab('dashboard');
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = 'Yanlış admin şifresi!';
+            }
+        }
+
+        function showTab(tabName) {
+            // Tüm tab içeriklerini gizle
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Tüm tab butonlarının active sınıfını kaldır
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Seçilen tabı göster
+            document.getElementById(tabName).classList.add('active');
+            
+            // Seçilen tab butonunu aktif yap
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Tab'a özel işlemler
+            if (tabName === 'manage') {
+                updateProductKeyList();
+            } else if (tabName === 'dashboard') {
+                updateStats();
+            }
+        }
+
+        function checkProductKey() {
+            const key = document.getElementById('productKey').value.trim();
+            const accountInfo = document.getElementById('accountInfo');
+            const errorDiv = document.getElementById('error');
+            
+            if (!key) {
+                errorDiv.textContent = 'Lütfen ürün anahtarını girin!';
+                accountInfo.style.display = 'none';
+                return;
+            }
+            
+            if (productKeys[key]) {
+                const data = productKeys[key];
+                document.getElementById('productName').textContent = data.productName || 'Belirtilmemiş';
+                document.getElementById('username').textContent = data.username;
+                document.getElementById('password').textContent = data.password;
+                
+                // Notları göster
+                const notesDiv = document.getElementById('accountNotes');
+                if (data.notes && data.notes.trim()) {
+                    notesDiv.innerHTML = `
+                        <div class="product-notes">
+                            <strong>📝 Notlar:</strong><br>
+                            ${data.notes.replace(/\n/g, '<br>')}
+                        </div>
+                    `;
+                } else {
+                    notesDiv.innerHTML = '';
+                }
+                
+                accountInfo.style.display = 'block';
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = 'Geçersiz ürün anahtarı!';
+                accountInfo.style.display = 'none';
+            }
+        }
+
+        function generateRandomKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 7; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('newProductKey').value = result;
+        }
+
+        function addProductKey() {
+            const key = document.getElementById('newProductKey').value.trim();
+            const productName = document.getElementById('newProductName').value.trim();
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value.trim();
+            const notes = document.getElementById('newNotes').value.trim();
+            const messageDiv = document.getElementById('createMessage');
+            
+            if (!key || !username || !password) {
+                messageDiv.textContent = 'Lütfen en azından ürün anahtarı, kullanıcı adı ve şifreyi doldurun!';
+                messageDiv.className = 'error';
+                return;
+            }
+            
+            if (productKeys[key] && !editingKey) {
+                messageDiv.textContent = 'Bu ürün anahtarı zaten mevcut!';
+                messageDiv.className = 'error';
+                return;
+            }
+            
+            // Eğer düzenleme modunda değilse ve anahtar mevcutsa uyar
+            if (productKeys[key] && editingKey !== key) {
+                messageDiv.textContent = 'Bu ürün anahtarı zaten mevcut!';
+                messageDiv.className = 'error';
+                return;
+            }
+            
+            productKeys[key] = { 
+                productName: productName || 'Belirtilmemiş',
+                username, 
+                password,
+                notes: notes || ''
+            };
+            saveData(); // Verileri kaydet
+            
+            // Formu temizle
+            clearForm();
+            
+            if (editingKey) {
+                messageDiv.textContent = 'Ürün anahtarı başarıyla güncellendi!';
+                editingKey = null;
+                document.getElementById('addBtn').textContent = 'Ekle';
+                document.getElementById('cancelBtn').style.display = 'none';
+            } else {
+                messageDiv.textContent = 'Ürün anahtarı başarıyla eklendi!';
+            }
+            messageDiv.className = 'success';
+            
+            updateProductKeyList();
+            updateStats();
+            
+            // Mesajı 3 saniye sonra temizle
+            setTimeout(() => {
+                messageDiv.textContent = '';
+            }, 3000);
+        }
+
+        function clearForm() {
+            document.getElementById('newProductKey').value = '';
+            document.getElementById('newProductName').value = '';
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('newNotes').value = '';
+            editingKey = null;
+            document.getElementById('addBtn').textContent = 'Ekle';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        function deleteProductKey(key) {
+            if (confirm(`"${key}" anahtarını silmek istediğinizden emin misiniz?`)) {
+                delete productKeys[key];
+                saveData(); // Verileri kaydet
+                updateProductKeyList();
+                updateStats();
+                
+                const messageDiv = document.getElementById('createMessage');
+                messageDiv.textContent = 'Ürün anahtarı başarıyla silindi!';
+                messageDiv.className = 'success';
+                
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                }, 2000);
+            }
+        }
+
+        function editProductKey(key) {
+            const data = productKeys[key];
+            
+            // Formu doldur
+            document.getElementById('newProductKey').value = key;
+            document.getElementById('newProductName').value = data.productName === 'Belirtilmemiş' ? '' : data.productName;
+            document.getElementById('newUsername').value = data.username;
+            document.getElementById('newPassword').value = data.password;
+            document.getElementById('newNotes').value = data.notes || '';
+            
+            // Düzenleme moduna geç
+            editingKey = key;
+            document.getElementById('addBtn').textContent = 'Güncelle';
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+            
+            // Create tab'ına geç
+            showTab('create');
+            document.querySelector('.tab-btn[onclick="showTab(\'create\')"]').classList.add('active');
+        }
+
+        function updateProductKeyList() {
+            const listDiv = document.getElementById('productKeyList');
+            const searchTerm = document.getElementById('searchKey').value.toLowerCase();
+            listDiv.innerHTML = '';
+            
+            const filteredKeys = Object.entries(productKeys).filter(([key, data]) => 
+                key.toLowerCase().includes(searchTerm) || 
+                data.productName.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredKeys.length === 0) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #999;">Arama kriterinize uygun ürün bulunamadı.</p>';
+                return;
+            }
+            
+            for (const [key, data] of filteredKeys) {
+                const item = document.createElement('div');
+                item.className = 'product-key-item';
+                item.innerHTML = `
+                    <div class="product-key-header">
+                        <strong style="color: #667eea; font-size: 1.1em;">${key}</strong>
+                        <div class="product-key-actions">
+                            <button class="edit-btn" onclick="editProductKey('${key}')">✏️ Düzenle</button>
+                            <button class="delete-btn" onclick="deleteProductKey('${key}')">🗑️ Sil</button>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong>Ürün:</strong> ${data.productName || 'Belirtilmemiş'}<br>
+                        <strong>Kullanıcı:</strong> ${data.username} | <strong>Şifre:</strong> ${data.password}
+                    </div>
+                    ${data.notes ? `
+                        <div class="product-notes">
+                            <strong>📝 Notlar:</strong><br>
+                            ${data.notes.replace(/\n/g, '<br>')}
+                        </div>
+                    ` : ''}
+                `;
+                listDiv.appendChild(item);
+            }
+        }
+
+        function filterProducts() {
+            updateProductKeyList();
+        }
+
+        function updateStats() {
+            const totalKeysElement = document.getElementById('totalKeys');
+            const totalNotesElement = document.getElementById('totalNotes');
+            
+            if (totalKeysElement) {
+                totalKeysElement.textContent = Object.keys(productKeys).length;
+            }
+            
+            if (totalNotesElement) {
+                const notesCount = Object.values(productKeys).filter(data => data.notes && data.notes.trim()).length;
+                totalNotesElement.textContent = notesCount;
+            }
+        }
+
+        function exportData() {
+            const data = {
+                productKeys: productKeys,
+                exportDate: new Date().toISOString(),
+                version: "1.0"
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `product-keys-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            const messageDiv = document.getElementById('settingsMessage');
+            messageDiv.textContent = 'Veriler başarıyla dışa aktarıldı!';
+            messageDiv.className = 'success';
+            
+            setTimeout(() => {
+                messageDiv.textContent = '';
+            }, 3000);
+        }
+
+        function importData() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) return;
+            
+            if (!file.name.endsWith('.json')) {
+                const messageDiv = document.getElementById('settingsMessage');
+                messageDiv.textContent = 'Lütfen geçerli bir JSON dosyası seçin!';
+                messageDiv.className = 'error';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (!data.productKeys || typeof data.productKeys !== 'object') {
+                        throw new Error('Geçersiz dosya formatı - productKeys bulunamadı');
+                    }
+                    
+                    // Veri doğrulama
+                    let validCount = 0;
+                    for (const [key, value] of Object.entries(data.productKeys)) {
+                        if (value.username && value.password) {
+                            validCount++;
+                        }
+                    }
+                    
+                    if (validCount === 0) {
+                        throw new Error('Dosyada geçerli ürün anahtarı bulunamadı');
+                    }
+                    
+                    // Onay al
+                    if (confirm(`${validCount} adet ürün anahtarı içe aktarılacak. Mevcut veriler üzerine yazılacak. Devam etmek istiyor musunuz?`)) {
+                        productKeys = data.productKeys;
+                        saveData();
+                        updateProductKeyList();
+                        updateStats();
+                        
+                        const messageDiv = document.getElementById('settingsMessage');
+                        messageDiv.textContent = `${validCount} adet ürün anahtarı başarıyla içe aktarıldı!`;
+                        messageDiv.className = 'success';
+                        
+                        setTimeout(() => {
+                            messageDiv.textContent = '';
+                        }, 3000);
+                    }
+                    
+                } catch (error) {
+                    console.error('Import hatası:', error);
+                    const messageDiv = document.getElementById('settingsMessage');
+                    messageDiv.textContent = `Dosya içe aktarılırken hata: ${error.message}`;
+                    messageDiv.className = 'error';
+                    
+                    setTimeout(() => {
+                        messageDiv.textContent = '';
+                    }, 5000);
+                }
+            };
+            
+            reader.onerror = function() {
+                const messageDiv = document.getElementById('settingsMessage');
+                messageDiv.textContent = 'Dosya okunamadı!';
+                messageDiv.className = 'error';
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function resetSystem() {
+            if (confirm('TÜM VERİLERİ SİLMEK İSTEDİĞİNİZDEN EMİN MİSİNİZ?\n\nBu işlem geri alınamaz!')) {
+                if (confirm('Son uyarı! Bu işlem tüm ürün anahtarlarını ve notları silecek!')) {
+                    localStorage.removeItem('productKeys');
+                    localStorage.removeItem('adminNotes');
+                    productKeys = {};
+                    adminNotes = '';
+                    updateProductKeyList();
+                    updateStats();
+                    clearForm();
+                    
+                    const messageDiv = document.getElementById('settingsMessage');
+                    messageDiv.textContent = 'Tüm veriler başarıyla silindi!';
+                    messageDiv.className = 'success';
+                    
+                    setTimeout(() => {
+                        messageDiv.textContent = '';
+                    }, 3000);
+                }
+            }
+        }
+
+        // Enter tuşu ile form gönderimi
+        document.getElementById('productKey').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkProductKey();
+            }
+        });
+
+        document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                adminLogin();
+            }
+        });
+
+        // Arama kutusuna Enter tuşu ekle
+        document.getElementById('searchKey').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                filterProducts();
+            }
+        });
+    </script>
+</body>
+</html>
